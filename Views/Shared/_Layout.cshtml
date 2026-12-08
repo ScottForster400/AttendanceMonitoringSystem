@@ -1,0 +1,24 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="relative min-h-dvh">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AttendanceMonitoringSystem</title>
+    <script type="importmap"></script>
+    @* <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" /> *@
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/AttendanceMonitoringSystem.styles.css" asp-append-version="true" />
+    <link href="~/css/output.css" rel="stylesheet" asp-append-version="true">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Playwrite+AU+SA+Guides&display=swap" rel="stylesheet">
+
+</head>
+<body class="bg-grad h-full min-h-dvh">
+    <div >
+        @RenderBody()
+    </div>
+  
+</body>
+ @await RenderSectionAsync("Scripts",false)
+</html>

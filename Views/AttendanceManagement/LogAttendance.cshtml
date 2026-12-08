@@ -1,0 +1,52 @@
+@{
+    Layout ="_Layout";
+    @* @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers *@
+}
+@model AttendanceMonitoringSystem.Modules.AttendanceManagement.Models.AttendanceCodeForm;
+
+<div class="absolute m-auto left-0 right-0   md:pt-4 md:inline sm:inline w-30 h-30  pt-14">
+    <img src="~/images/Logo3.png" alt="logo" class="w-auto h-auto">
+</div>
+
+<div class="h-dvh flex flex-col justify-center items-center">
+    @* <div class="w-30 h-30 mb-6">
+        <img src="~/images/Logo3.png" alt="logo" class="w-auto h-auto">
+    </div> *@
+    <div id="loginCard" class="flex justify-between flex-col lg:w-1/2 h-auto w-5/6  bg-cus-white rounded-4xl drop-shadow-md max-w-90 ">
+        <form aria-labelledby="attendance-heading" id="attendance-code-form"  class="p-4  h-full flex-col justify-between flex" asp-action="LogAttendance" method="post" onsubmit="enableFields()">
+            <div class="flex flex-row justify-between ">
+                <h1 id="attendnace-heading" class="font-medium text-4xl pl-2">Attendance</h1>
+                <a asp-controller="Security" asp-action="logout" class="md:hidden hover:underline text-right pt-2">Logout</a>
+            </div>
+            
+            <div class="flex justify-between content-center w-full pt-8 mb-2">
+                <div class="grow justify-between flex sm:pr-4 pr-2" id="code1">
+                    <input asp asp-for="AttendanceNum1"   maxlength="1" pattern="[0-9]+"  class="otp-input h-13 w-9 bg-input rounded-lg text-center font-semibold text-2xl" required>
+                    <input asp asp-for="AttendanceNum2"   maxlength="1" pattern="[0-9]"  class="otp-input h-13 w-9 bg-input rounded-lg text-center font-semibold text-2xl"  required>
+                    <input asp asp-for="AttendanceNum3"  maxlength="1" pattern="[0-9]"  class="otp-input h-13 w-9 bg-input rounded-lg text-center font-semibold text-2xl"  required>
+                </div>
+               
+                <p class="h-14 w-4 text-center content-center font-semibold text-2xl">-</p>
+                <div class="grow justify-between flex sm:pl-4 pl-2" id="code2">
+                    <input asp-for="AttendanceNum4"    maxlength="1" pattern="[0-9]"  class="otp-input h-13 w-9 bg-input rounded-lg text-center font-semibold text-2xl"  required>
+                    <input asp-for="AttendanceNum5"   maxlength="1" pattern="[0-9]"  class="otp-input h-13 w-9 bg-input rounded-lg text-center font-semibold text-2xl"  required>
+                    <input asp-for="AttendanceNum6"  maxlength="1" pattern="[0-9]"  class="otp-input h-13 w-9 bg-input rounded-lg text-center font-semibold text-2xl"  required>
+                </div>
+            </div>
+            <div class="w-full flex justify-center items-center">
+                <p class="text-center text-red-600 font-semibold">@TempData["ErrorDetails"]</p>
+            </div>
+            <button type="submit" id="checkIn" class=" w-full bg-primary-cta !rounded-4xl h-10 text-cus-white  font-semibold text-xl mt-6">Check In</button>
+        </form>
+        
+    </div>
+    <div class="w-full absolute bottom-0 md:flex justify-center items-center pb-2 hidden">
+        <form asp-controller="Security" asp-action="logout" method="post">
+            <button class="text-cus-white hover:underline">Logout</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="~/js/AttendanceCode.js" defer></script>
+}
