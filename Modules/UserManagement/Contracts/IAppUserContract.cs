@@ -10,4 +10,6 @@ public interface IAppUserContract
     Task Logout();
 
     Task<Result<ApplicationUserInfo>> GetLoggedInUserAysnc(ClaimsPrincipal user);
+    Task<Result> AssignRoleAsync(string roleName, string userId);
+    Task<Result<List<String>>> GetLoggedInUserRoles(ClaimsPrincipal user);
 }

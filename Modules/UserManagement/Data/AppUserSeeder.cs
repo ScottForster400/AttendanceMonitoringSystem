@@ -54,6 +54,14 @@ public class AppUserSeeder
             Email = "Marco@test.com",
             UserName = "c3033572"
         }, password);
+        await AddUserIfMissing(new ApplicationUser
+        {
+            Id = "AD3834",
+            FirstName = "Admin",
+            LastName = "Admin",
+            Email = "Admin@test.com",
+            UserName = "admin123"
+        }, password);
     }
 
     public async Task AddUserIfMissing(ApplicationUser applicationUser, string password)

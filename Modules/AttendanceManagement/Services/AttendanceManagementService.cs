@@ -1,20 +1,26 @@
 using System.Security.Claims;
 using AttendanceMonitoringSystem.Models;
+using AttendanceMonitoringSystem.Modules.AttendanceManagement.Contracts;
+using AttendanceMonitoringSystem.Modules.AttendanceManagement.Controllers;
 using AttendanceMonitoringSystem.Modules.AttendanceManagement.Data.Daos;
 using AttendanceMonitoringSystem.Modules.AttendanceManagement.Models;
 using AttendanceMonitoringSystem.Modules.UserManagement.Contracts;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Query;
 using SQLitePCL;
 
 namespace AttendanceMonitoringSystem.Modules.AttendanceManagement.Services;
 
-public class AttendanceManagementService
+public class AttendanceManagementService : IAttendanceManagementContract
 {
     private SessionDao _sessionDao;
     private IAppUserContract _appUserContract;
+    // private AttendanceManagementController _attendanceManagementController;
     public AttendanceManagementService(SessionDao sessionDao, IAppUserContract appUserContract)
     {
         _sessionDao = sessionDao;
         _appUserContract = appUserContract;
+        
     }
 
     public async Task<Result<Session>> LogAttendance(string attendanceCode,ClaimsPrincipal user)
@@ -70,9 +76,9 @@ public class AttendanceManagementService
         }
 
         var timeDiff = DateTime.Now - attendedSession.StartDate;
-        // Console.WriteLine()
+        Console.WriteLine(timeDiff.Minutes);
         //Sets correct attendnace statsus
-        if(timeDiff.Minutes>15)
+        if(timeDiff.Minutes>15 || timeDiff.Hours>0 || timeDiff.Days>0)
         {
             attendanceStatus = AttendanceStatus.LateArrival;
         }
@@ -81,11 +87,46 @@ public class AttendanceManagementService
             attendanceStatus = AttendanceStatus.Present;
         }
 
-        //TODO: Attendance Code Logic
-        await _sessionDao.LogAttendanceAsync(loggedInUserResult.Value.UserId,attendedSession.SessionId,attendanceStatus,null); 
         
+        var result = await _sessionDao.LogAttendanceAsync(loggedInUserResult.Value.UserId,attendedSession.SessionId,attendanceStatus);
+        if (!result.IsSuccess)
+        {
+            return result.Error;
+        }
 
         return attendedSession;
     }
     
+    
+
+    //Login
+    // public void DashboardRedirect(List<string> roles)
+    // {
+    //     string[] staffRoles = ["Tutor","ModuleLeader","CourseLeader","AcademicAdvisor"];
+    //     bool isStaff = false;
+    //     foreach(var role in staffRoles)
+    //     {
+    //         if (roles.Contains(role))
+    //         {
+    //             isStaff =true;
+    //         }
+    //     }
+    //     if (roles.Contains("Admin"))
+    //     {
+    //         throw new NotImplementedException();
+    //     }
+    //     else if (roles.Contains("Student"))
+    //     {
+    //         return Redirect()
+    //     }
+    //     else if(isStaff == true)
+    //     {
+    //         throw new NotImplementedException();
+    //     }
+    //     else
+    //     {
+    //         throw new Exception("Unauthorized Access");
+    //     }
+        
+    // }
 }

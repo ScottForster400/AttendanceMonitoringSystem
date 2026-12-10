@@ -19,10 +19,19 @@ public class UserManagementService : IAppUserContract
 
   
 
+
+
+
+    //Login & Logout
     public async Task<Result> CheckUserCredentials(string usernameOrEmail, string password)
     {
         Console.WriteLine(usernameOrEmail);
         var result = await _userDao.CheckUserCredentials(usernameOrEmail,password);
+
+        if (!result.IsSuccess)
+        {
+            return Errors.IncorrectDetails;
+        }
 
         
         return result;
@@ -32,6 +41,9 @@ public class UserManagementService : IAppUserContract
         await _userDao.Logout();
     }
 
+
+
+    //Fetch User
     public async Task<Result<ApplicationUserInfo>> GetLoggedInUserAysnc(ClaimsPrincipal user){
         var result = await _userDao.GetLoggedInUserAsync(user);
         if (!result.IsSuccess)
@@ -47,6 +59,29 @@ public class UserManagementService : IAppUserContract
 
         };
 
+    }
+
+    //Roles
+    public async Task<Result> AssignRoleAsync(string roleName, string userId)
+    {
+        var user = await _userDao.GetUserAsync(userId);
+        if (!user.IsSuccess)
+        {
+            return user;
+        }
+        var result =await _userDao.AssignRole(roleName,user.Value);
+        return result;
+    }
+    public async Task<Result<List<string>>> GetLoggedInUserRoles(ClaimsPrincipal user)
+    {
+        var loggedInUser = await _userDao.GetLoggedInUserAsync(user);
+        if (!loggedInUser.IsSuccess)
+        {
+            return loggedInUser.Error;
+        }
+        var roles = await _userDao.GetRolesAsync(loggedInUser.Value);
+        
+        return roles;
     }
 
 }

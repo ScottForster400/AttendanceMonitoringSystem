@@ -5,6 +5,9 @@
   --color-cus-white: #FAFAFA;
   --color-input: #F0F0F0;
   --color-primary-cta: #008C96;
+  --color-cus-success: #009951;
+  --color-dashboard: #F2F4F4;
+  --color-navigation: #48707A;
 }
 
 html {

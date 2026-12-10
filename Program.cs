@@ -14,6 +14,8 @@ using AttendanceMonitoringSystem.Modules.AttendanceManagement.Data;
 using AttendanceMonitoringSystem.Modules.AttendanceManagement.Services;
 using AttendanceMonitoringSystem.Modules.AttendanceManagement.Controllers;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using AttendanceMonitoringSystem.Modules.Security.Data.Daos;
+using AttendanceMonitoringSystem.Modules.AttendanceManagement.Contracts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,8 +39,10 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
 .AddEntityFrameworkStores<AttendanceManagementDbContext>();
 
 //Security Module
+builder.Services.AddScoped<SecurityDao>();
 builder.Services.AddScoped<SecurityService>();
 builder.Services.AddScoped<SecurityController>();
+builder.Services.AddScoped<RoleSeeder>();
 
 
 
@@ -51,6 +55,7 @@ builder.Services.AddScoped<AppUserSeeder>();
 //Attendance Management Module
 builder.Services.AddScoped<SessionDao>();
 builder.Services.AddScoped<AttendanceManagementService>();
+builder.Services.AddScoped<IAttendanceManagementContract>(provider => provider.GetRequiredService<AttendanceManagementService>());
 builder.Services.AddScoped<AttendanceManagementController>();
 builder.Services.AddScoped<SessionSeeder>();
 builder.Services.AddScoped<AttendanceSeeder>();
@@ -89,20 +94,11 @@ if (app.Environment.IsDevelopment())
 
     var tutorSessionSeeder = scope.ServiceProvider.GetRequiredService<TutorSessionSeeder>();
     await tutorSessionSeeder.SeedAsync();
+    
+    var roleSeeder = scope.ServiceProvider.GetRequiredService<RoleSeeder>();
+    await roleSeeder.SeedAsync();
 
-    // var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    // if(!await roleManager.RoleExistsAsync(nameof(Roles.Admin)))
-    // {
-    //     await roleManager.CreateAsync(new IdentityRole(nameof(Roles.Admin)));
-    // }
-    // if(!await roleManager.RoleExistsAsync(nameof(Roles.Student)))
-    // {
-    //     await roleManager.CreateAsync(new IdentityRole(nameof(Roles.Student)));
-    // }
-    // if(!await roleManager.RoleExistsAsync(nameof(Roles.Tutor)))
-    // {
-    //     await roleManager.CreateAsync(new IdentityRole(nameof(Roles.Tutor)));
-    // }
+    
 
 }
 else

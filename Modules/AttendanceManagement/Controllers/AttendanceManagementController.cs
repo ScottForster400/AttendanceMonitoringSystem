@@ -15,14 +15,14 @@ public class AttendanceManagementController : Controller
     {
         _sessionService = sessionService;
     }
-    [Authorize]
+    [Authorize(Roles ="Admin,Student")]
     [HttpGet]
     public IActionResult LogAttendance()
     {
         
         return View();
     }
-    [Authorize]
+    [Authorize(Roles ="Admin,Student")]
     [HttpPost]
     public async Task<IActionResult> LogAttendance(AttendanceCodeForm attendanceCode)
     {
@@ -42,18 +42,29 @@ public class AttendanceManagementController : Controller
 
         if (!result.IsSuccess)
         {
-            Console.WriteLine(result.Error.id +" : " + result.Error.description);
-            TempData["ErrorCode"] = result.Error.id;
-            TempData["ErrorDetails"] = result.Error.description;
-            if(result.Error.errorCode == ErrorCode.NotLoggedIn)
-            {
-                throw new NotImplementedException();
-            }
+            @TempData["ErrorCode"] = result.Error.id;
+            @TempData["ErrorDetails"] = result.Error.description;
             return RedirectToAction("LogAttendance");
         }
+
         Console.WriteLine("Success");
-        return RedirectToAction("LogAttendance");
+        return RedirectToAction("SuccessfulAttendance", new SessionViewModel{
+            Name = result.Value.Name,
+            ClassType = result.Value.ClassType.ToString(),
+            Date = result.Value.StartDate.ToString("dd/MM/yyyy"),
+            SessionStart = result.Value.StartDate.ToString("HH:mm"),
+            SessionEnd = result.Value.EndDate.ToString("HH:mm")
+        });
         
+    }
+    public IActionResult SuccessfulAttendance(SessionViewModel session)
+    {
+        return View(session);
+    }
+
+    public IActionResult StaffDashboard()
+    {
+        return View();
     }
 
 }

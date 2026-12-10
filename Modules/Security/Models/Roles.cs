@@ -3,5 +3,8 @@ public enum Roles
 {
     Admin,
     Student,
-    Tutor
+    Tutor,
+    ModuleLeader,
+    CourseLeader,
+    AcademicAdviser
 }

@@ -1,0 +1,45 @@
+@{
+    Layout ="_Layout";
+    @* @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers *@
+}
+@model AttendanceMonitoringSystem.Modules.AttendanceManagement.Models.SessionViewModel;
+
+<div class="absolute m-auto left-0 right-0   md:pt-4 md:inline sm:inline w-30 h-30  pt-14">
+    <img src="~/images/Logo3.png" alt="logo" class="w-auto h-auto">
+</div>
+
+<div class="h-dvh flex flex-col justify-center items-center">
+    @* <div class="w-30 h-30 mb-6">
+        <img src="~/images/Logo3.png" alt="logo" class="w-auto h-auto">
+    </div> *@
+    <div id="loginCard" class="flex justify-between flex-col lg:w-1/2 h-auto w-5/6  bg-cus-success rounded-4xl drop-shadow-md max-w-90 ">
+        <div   class="p-4  h-full flex-col justify-between flex" >
+            <div class="flex flex-row justify-between ">
+                <h1 id="attendnace-heading" class="font-medium text-4xl text-cus-white">@Model.Name</h1>
+                <a  asp-action="LogAttendance" class=" hover:underline text-right pt-2 pl-2">
+                    <svg width="14" height="14" viewBox="0 0 7 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M0.146447 0.146447C0.341709 -0.0488155 0.658291 -0.0488155 0.853553 0.146447L3.5 2.79289L6.14645 0.146447C6.34171 -0.0488155 6.65829 -0.0488155 6.85355 0.146447C7.04882 0.341709 7.04882 0.658291 6.85355 0.853553L4.20711 3.5L6.85355 6.14645C7.04882 6.34171 7.04882 6.65829 6.85355 6.85355C6.65829 7.04882 6.34171 7.04882 6.14645 6.85355L3.5 4.20711L0.853553 6.85355C0.658291 7.04882 0.341709 7.04882 0.146447 6.85355C-0.0488155 6.65829 -0.0488155 6.34171 0.146447 6.14645L2.79289 3.5L0.146447 0.853553C-0.0488155 0.658291 -0.0488155 0.341709 0.146447 0.146447Z" fill="#FAFAFA"/>
+                    </svg>
+                </a>
+            </div>
+            <div class="text-cus-white my-2">
+                <p>@Model.ClassType</p>
+                <p>@Model.Date</p>
+                <p>@Model.SessionStart - @Model.SessionEnd</p>
+            </div>
+            <div class="flex justify-center items-center">
+                <p class="font-bold text-2xl text-cus-white w-full text-center">Attendance Logged</p>
+            </div>
+        </div>
+        
+    </div>
+    <div class="w-full absolute bottom-0 md:flex justify-center items-center pb-2 hidden">
+        <form asp-controller="Security" asp-action="logout" method="post">
+            <button class="text-cus-white hover:underline">Logout</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="~/js/AttendanceCode.js" defer></script>
+}

@@ -1,4 +1,4 @@
-@using AttendanceMonitoringSystem.Migrations
+
 @{
     Layout="_Layout";
     
@@ -24,10 +24,13 @@
                 </div>
                 <div class="w-full mt-2.5">
                     <label for="password" class="text-xl font-medium mb-1 pl-2">Password</label>
-                    <input asp-for="Password" class="w-full rounded-2xl bg-input h-9 pl-2" id="password" name="password" autocomplete="password" type="password" required aria-required="true" aria-invalid="false">
+                    <input asp-for="Password" class="w-full rounded-2xl bg-input h-9 pl-2 mb-2" id="password" name="password" autocomplete="password" type="password" required aria-required="true" aria-invalid="false">
+                </div>
+                <div class="w-full flex justify-center items-center">
+                    <p class="text-center text-red-600 font-semibold">@TempData["ErrorDetails"]</p>
                 </div>
             </div>
-            <button type="submit" class=" w-full bg-primary-cta !rounded-4xl h-10 text-cus-white mt-8  font-semibold text-xl ">Login</button>
+            <button type="submit" class=" w-full bg-primary-cta !rounded-4xl h-10 text-cus-white mt-6  font-semibold text-xl ">Login</button>
         </form>
         
     </div>

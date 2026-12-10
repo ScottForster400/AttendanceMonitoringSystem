@@ -69,34 +69,37 @@ public class SessionDao
     
 
     //update
-    public async Task LogAttendanceAsync(string studentId, int sessionId,AttendanceStatus attendanceStatus, string? overrideReason)
+    public async Task<Result> LogAttendanceAsync(string studentId, int sessionId,AttendanceStatus attendanceStatus)
     {
         var result = await _dbContext.Attendance.FirstOrDefaultAsync(a=> a.SessionId==sessionId && a.UserId ==studentId);
 
         if(result == null)
         {
-            return;
+            return Errors.InvalidCode;
         }
         if(result.Status == AttendanceStatus.NotRecorded)
         {
             result.Status = attendanceStatus;
             result.UpdatedOn = DateTime.UtcNow;
+            await _dbContext.SaveChangesAsync();
+            return Result.Success();
         }
-        else if(result.OriginalStatus == null)
-        {
-            result.OriginalStatus = result.Status;
-            result.OverideReason = overrideReason;
-            result.Status = attendanceStatus;
-            result.UpdatedOn = DateTime.UtcNow;
-        }
-        else
-        {
-            result.OverideReason = overrideReason;
-            result.Status = attendanceStatus;
-            result.UpdatedOn = DateTime.UtcNow;
-        }
+        return Errors.AttendaceAlreadyLogged;
 
-        await _dbContext.SaveChangesAsync();
+        // else if(result.OriginalStatus == null)
+        // {
+        //     result.OriginalStatus = result.Status;
+        //     result.OverideReason = overrideReason;
+        //     result.Status = attendanceStatus;
+        //     result.UpdatedOn = DateTime.UtcNow;
+        // }
+        // else
+        // {
+        //     result.OverideReason = overrideReason;
+        //     result.Status = attendanceStatus;
+        //     result.UpdatedOn = DateTime.UtcNow;
+        // }
+
     }
 
 

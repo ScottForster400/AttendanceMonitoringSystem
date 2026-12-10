@@ -25,25 +25,32 @@ public class SecurityController : Controller{
     [HttpGet]
     public IActionResult Login()
     {
+        if (User.Identity.IsAuthenticated)
+        {
+            return RedirectToAction("DashboardRedirect");
+        }
+
         return View();
     }
     [HttpPost]
     public async Task<IActionResult> Login(string usernameOrEmail, string password)
     {
+
         Console.WriteLine("Name" + usernameOrEmail);
         Console.WriteLine("Password" + password);
         var result = await _securityService.Login(usernameOrEmail,password);
 
         if(!result.IsSuccess)
         {
-            Console.WriteLine("Incorrect");
-            ViewData["ErrorMessage"] = result.Error.id + " : " + result.Error.description;
+            Console.WriteLine("Incorrect:" + result.Error.id);
+            TempData["ErrorCode"] = result.Error.id;
+            TempData["ErrorDetails"] = result.Error.description;
             return View("Login");
         }
 
-        Console.WriteLine("Logged");
-
-        return RedirectToAction("TestLogout");
+        return RedirectToAction("DashboardRedirect");
+        
+    
     }
 
     [Authorize]
@@ -61,8 +68,46 @@ public class SecurityController : Controller{
         return RedirectToAction("Login");
     }
 
-    public void DashboardRedirect()
+    public async Task<IActionResult> DashboardRedirect()
     {
-        // User.Identity.GetUserId();
+        string[] staffRoles = ["Tutor","ModuleLeader","CourseLeader","AcademicAdvisor"];
+        bool isStaff = false;
+
+         var roles = await _securityService.GetUserRoles(User);
+
+        if (!roles.IsSuccess)
+        {
+            @ViewData["ErrorCode"] = roles.Error.id;
+            @ViewData["ErrorDetails"] = roles.Error.description;
+            return View("Error");
+        }
+
+        foreach(var role in staffRoles)
+        {
+            if (roles.Value.Contains(role))
+            {
+                isStaff =true;
+            }
+        }
+        if (roles.Value.Contains("Admin"))
+        {
+            @ViewData["ErrorCode"] = Errors.NotLoggedIn.id;
+            @ViewData["ErrorDetails"] = Errors.NotLoggedIn.description;
+            return View("Error",Errors.NotLoggedIn);
+        }
+        else if (roles.Value.Contains("Student"))
+        {
+            return Redirect("/AttendanceManagement/LogAttendance");
+        }
+        else if(isStaff == true)
+        {
+            throw new NotImplementedException();
+        }
+        else
+        {
+            @ViewData["ErrorCode"] = roles.Error.id;
+            @ViewData["ErrorDetails"] = roles.Error.description;
+            return View("Error");
+        }
     }
 }

@@ -11,8 +11,13 @@ public class AppUserDao
     private UserManager<ApplicationUser> _userManager;
     private SignInManager<ApplicationUser> _signInManager;
 
+    public AppUserDao(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+    {
+        _signInManager = signInManager;
+        _userManager = userManager;
+    }
 
-    //fetch
+ //fetch
     public async Task<Result<ApplicationUser>> GetLoggedInUserAsync(ClaimsPrincipal user)
     {
         var result = await _userManager.GetUserAsync(user);
@@ -24,15 +29,19 @@ public class AppUserDao
         return result;
     }
 
-
-
-
-    public AppUserDao(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+    public async Task<Result<ApplicationUser>> GetUserAsync(string userId)
     {
-        _signInManager = signInManager;
-        _userManager = userManager;
-    }
+        var result = await _userManager.FindByIdAsync(userId);
 
+        if (result == null)
+        {
+            return Errors.UserNotFound;
+        }
+        return result;
+    }
+    
+
+    //Login & Logout
     public async Task<Result> CheckUserCredentials(string username, string password)
     {
         var user = await _userManager.Users.FirstOrDefaultAsync(u=> u.UserName == username);
@@ -71,6 +80,7 @@ public class AppUserDao
         }
     }
 
+    //Create
     public async Task<Result> CreateUser(ApplicationUser applicationUser, string password)
     {
         var result = await _userManager.CreateAsync(applicationUser,password);
@@ -81,5 +91,24 @@ public class AppUserDao
         }
         return Result.Success();
         
+    }
+    public async Task<Result> AssignRole(string roleName, ApplicationUser user)
+    {
+        var roleResult =await _userManager.AddToRoleAsync(user,roleName);
+        if(!roleResult.Succeeded)
+        {
+            return Errors.FailedRoleAssign;
+        }
+        return Result.Success();
+
+    }
+    public async Task<Result<List<string>>> GetRolesAsync(ApplicationUser applicationUser)
+    {
+        var roles = await _userManager.GetRolesAsync(applicationUser);
+        if(roles == null)
+        {
+            return Errors.NoAssignedRoles;
+        }
+        return roles.ToList();
     }
 }

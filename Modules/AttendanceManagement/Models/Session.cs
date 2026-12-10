@@ -7,7 +7,7 @@ namespace AttendanceMonitoringSystem.Modules.AttendanceManagement.Models;
 public class Session
 {
     [Key]
-    [MaxLength(255)]
+
     public int SessionId {get; set;}
     [Required]
     [MaxLength(255)]
@@ -20,7 +20,6 @@ public class Session
     [Required]
     public DateTime EndDate {get;set;} = DateTime.UtcNow.AddHours(1);
     [Required]
-    [MaxLength(255)]
     public ClassType ClassType {get;set;} = ClassType.Lecture;
     [MaxLength(6)]
     public string? AttendanceCode {get;set;}

@@ -8,5 +8,10 @@ public enum ErrorCode
     SessionNotFound,
     InvalidCode,
     NotLoggedIn,
-    NoAssignedSessions
+    NoAssignedSessions,
+    AttendaceAlreadyLogged,
+    UserNotFound,
+    FailedRoleAssignment,
+    FailedRoleCreation,
+    NoAssignedRoles
 }
