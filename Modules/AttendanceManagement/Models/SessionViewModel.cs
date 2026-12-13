@@ -9,4 +9,5 @@ public class SessionViewModel
     public string Date {get;set;} = string.Empty;
     public string SessionStart {get;set;} = string.Empty;
     public string SessionEnd {get;set;} = string.Empty;
+    public string? attendanceCode {get;set;}
 }

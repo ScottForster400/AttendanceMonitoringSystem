@@ -13,5 +13,6 @@ public enum ErrorCode
     UserNotFound,
     FailedRoleAssignment,
     FailedRoleCreation,
-    NoAssignedRoles
+    NoAssignedRoles,
+    NoLoggedAttendance
 }

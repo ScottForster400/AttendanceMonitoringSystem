@@ -97,7 +97,52 @@ public class AttendanceManagementService : IAttendanceManagementContract
         return attendedSession;
     }
     
-    
+    public async Task<Result<List<Session>>> GetDashboardSessionAsync(List<int> sessionIds)
+    {
+        var sessions = await _sessionDao.GetDashboardSessions(sessionIds);
+
+        if (!sessions.IsSuccess)
+        {
+            return sessions.Error;
+        }
+        
+        
+        return sessions;
+
+    }
+
+    public async Task<Result<List<Session>>> GetLast10Sessions(List<int> sessionIds)
+    {
+        var last10 = await _sessionDao.GetLastTenSessionsAsync(sessionIds);
+
+       return last10;
+    }
+
+    public async Task<Result<List<Attendance>>> GetSessionAttendance(int sessionId)
+    {
+        return await _sessionDao.GetSessionAttendance(sessionId);
+    }
+
+    public async Task<Result<List<TutorSession>>> GetTutorSessionsAsync(ClaimsPrincipal user)
+    {
+        
+
+        //Gets Logged In User
+        var loggedInUser = await _appUserContract.GetLoggedInUserAysnc(user);
+        if (!loggedInUser.IsSuccess)
+        {
+            return loggedInUser.Error;
+        }
+
+        //Gets Sessions assigned to staf
+        var staffSessions = await _sessionDao.GetTutorSessions(loggedInUser.Value.UserId);
+
+        if (!staffSessions.IsSuccess)
+        {
+            return staffSessions.Error;
+        }
+        return staffSessions;
+    }
 
     //Login
     // public void DashboardRedirect(List<string> roles)

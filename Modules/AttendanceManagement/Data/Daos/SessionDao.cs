@@ -66,6 +66,75 @@ public class SessionDao
         }
         return result;
     }
+    public async Task<Result<List<Attendance>>> GetSessionAttendance(int sessionId)
+    {
+        var result = await _dbContext.Attendance.Where(a=> a.SessionId == sessionId).ToListAsync();
+        if(result == null)
+        {
+            return Errors.NoLoggedAttendance;
+        }
+        return result;
+    }
+
+
+
+    public async Task<Result<List<TutorSession>>> GetTutorSessions(string userId)
+    {
+        var result = await _dbContext.tutorSessions.AsNoTracking().Where(s=>s.TutorId == userId).ToListAsync();
+        if(result == null)
+        {
+            return Errors.NoAssignedSessions;
+        }
+        return result;
+    }
+    public async Task<Result<List<Session>>> GetDashboardSessions(List<int> sessionIds)
+    {
+        List<Session> sessions = new List<Session>();
+
+        foreach(var sessionId in sessionIds)
+        {
+            var result = await _dbContext.Sessions.FirstOrDefaultAsync(s=> s.SessionId == sessionId);
+    
+            if (result != null && result.EndDate > DateTime.UtcNow)
+            {
+                sessions.Add(result);
+            }
+        }
+
+        if(sessions.Count == 0)
+        {
+            return Errors.SessionNotFound;
+        }
+
+        sessions = sessions.OrderBy(s=> s.StartDate).ToList();
+        return sessions;
+        
+    }
+    public async Task<Result<List<Session>>> GetLastTenSessionsAsync(List<int> sessionIds)
+    {
+        List<Session> sessions = new List<Session>();
+
+        foreach(var sessionId in sessionIds)
+        {
+            var result = await _dbContext.Sessions.FirstOrDefaultAsync(s=> s.SessionId == sessionId && s.EndDate<DateTime.UtcNow);
+
+            if (sessions.Count == 10)
+            {
+                break;
+            }
+            if (result != null )
+            {
+                sessions.Add(result);
+            }
+        }
+
+        if(sessions.Count == 0)
+        {
+            return Errors.SessionNotFound;
+        }
+        sessions = sessions.OrderByDescending(s=>s.StartDate).ToList();
+        return sessions;
+    }
     
 
     //update

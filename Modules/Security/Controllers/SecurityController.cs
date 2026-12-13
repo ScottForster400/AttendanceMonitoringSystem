@@ -101,7 +101,7 @@ public class SecurityController : Controller{
         }
         else if(isStaff == true)
         {
-            throw new NotImplementedException();
+            return Redirect("/AttendanceManagement/StaffDashboard");
         }
         else
         {
