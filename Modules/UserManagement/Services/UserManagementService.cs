@@ -61,6 +61,25 @@ public class UserManagementService : IAppUserContract
 
     }
 
+    public async Task<Result<ApplicationUserInfo>> GetUserAsync(string userId)
+    {
+        var user = await _userDao.GetUserAsync(userId);
+        if (!user.IsSuccess)
+        {
+            return user.Error;
+        }
+
+        return new ApplicationUserInfo
+        {
+           UserId = user.Value.Id,
+           FirstName = user.Value.FirstName,
+           LastName = user.Value.LastName,
+           Email = user.Value.Email,
+           UniveristyId = user.Value.UserName
+
+        };
+    }
+
     //Roles
     public async Task<Result> AssignRoleAsync(string roleName, string userId)
     {

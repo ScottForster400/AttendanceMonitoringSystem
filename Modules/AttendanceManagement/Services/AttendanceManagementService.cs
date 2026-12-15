@@ -144,6 +144,97 @@ public class AttendanceManagementService : IAttendanceManagementContract
         return staffSessions;
     }
 
+    public async Task<Result<SessionInfoViewModel>> GetSessionInfo (int sessionId){
+        List<StudentAttendanceViewModel> studentAttendances = new List<StudentAttendanceViewModel>();
+        SessionAttendnaceViewModel currentSession = null;
+
+        var session =await _sessionDao.GetSessionAsync(sessionId);
+
+        if (!session.IsSuccess)
+        {
+            return session.Error;
+        }
+      
+        currentSession = new SessionAttendnaceViewModel
+        {
+            Session = new SessionViewModel
+            {
+                Name = session.Value.Name,
+                ClassType = session.Value.ClassType.ToString(),
+                Date = session.Value.StartDate.ToString("dd/MM/yyyy"),
+                SessionStart = session.Value.StartDate.ToString("HH:mm"),
+                SessionEnd = session.Value.EndDate.ToString("HH:mm"),
+                attendanceCode = session.Value.AttendanceCode
+
+            }
+        };
+
+        var attendance = await _sessionDao.GetSessionAttendance(sessionId);
+
+        if (attendance.IsSuccess)
+        {
+            foreach(var entry in attendance.Value)
+            {
+                var user = await _appUserContract.GetUserAsync(entry.UserId);
+                if (user.IsSuccess)
+                {
+                    Console.WriteLine(Enum.GetName(entry.Status));
+                    studentAttendances.Add(new StudentAttendanceViewModel
+                    {
+                        
+                        Student = user.Value,
+                        attendance = new AttendanceViewModel
+                        {
+                         Status = Enum.GetName(entry.Status),
+                         OriginalStatus = entry.OriginalStatus.ToString(),
+                         OverideReason = entry.OverideReason,
+                         RegisteredTime = entry.CreatedOn.ToString("HH:mm")
+
+                        }
+                    });
+                }
+
+                switch (entry.Status)
+                        {
+                            case AttendanceStatus.Absent:
+                                currentSession.Absent++;
+                                break;
+                            
+                            case AttendanceStatus.AuthorisedAbsence:
+                                currentSession.AuthorisedAbsence++;
+                                break;
+
+                            case AttendanceStatus.LateArrival:
+                                currentSession.LateArrival++; 
+                                break;    
+                            
+                            case AttendanceStatus.LeftEarly:
+                                currentSession.LeftEarly++;
+                                break;
+                            
+                            case AttendanceStatus.NotRecorded:
+                                currentSession.NotRecorded++;
+                                break;
+
+                            case AttendanceStatus.Present:
+                                currentSession.Present++;
+                                break;
+                        }
+            }
+        }
+
+        return new SessionInfoViewModel
+        {
+            SessionInfo = currentSession,
+            StudentAttendance = studentAttendances
+        };
+
+    }
+
+
+
+
+
     //Login
     // public void DashboardRedirect(List<string> roles)
     // {

@@ -63,6 +63,22 @@ public class AttendanceManagementController : Controller
         return View(session);
     }
 
+    public async Task<IActionResult> ViewSession(int sessionId)
+    {
+        Console.WriteLine(sessionId);
+        var result = await _sessionService.GetSessionInfo(sessionId);
+
+        if (!result.IsSuccess)
+        {
+            @ViewData["ErrorCode"] = result.Error.id;
+            @ViewData["ErrorDetails"] = result.Error.description;
+            return View("Error");
+        }
+        Console.WriteLine(result.Value.StudentAttendance[0].attendance.OverideReason + "flurb");
+        return View(result.Value);
+    }
+
+
     public async Task<IActionResult> StaffDashboard()
     {
 
@@ -71,6 +87,7 @@ public class AttendanceManagementController : Controller
         List<SessionViewModel> upcomingSessions = new List<SessionViewModel>();
         SessionViewModel nextSession = null;
         List<SessionAttendnaceViewModel> last10Sessions = new List<SessionAttendnaceViewModel>();
+        SessionAttendnaceViewModel previousSession = null;
 
         //*Get Users Sessions
         var staffSessions = await _sessionService.GetTutorSessionsAsync(User);
@@ -102,7 +119,8 @@ public class AttendanceManagementController : Controller
                 Date = dashboardSessions.Value[0].StartDate.ToString("dd/MM/yyyy"),
                 SessionStart = dashboardSessions.Value[0].StartDate.ToString("HH:mm"),
                 SessionEnd = dashboardSessions.Value[0].EndDate.ToString("HH:mm"),
-                attendanceCode = dashboardSessions.Value[0].AttendanceCode
+                attendanceCode = dashboardSessions.Value[0].AttendanceCode,
+                Id = dashboardSessions.Value[0].SessionId
             };
 
             for(int i =1; i < dashboardSessions.Value.Count; i++)
@@ -125,6 +143,25 @@ public class AttendanceManagementController : Controller
         {
             foreach(var session in last10.Value)
             {
+                
+                if(session.Name == nextSession.Name)
+                {
+                     previousSession = new SessionAttendnaceViewModel
+                    {
+                        Session = new SessionViewModel
+                        {
+                            Name = session.Name,
+                            ClassType = session.ClassType.ToString(),
+                            Date = session.StartDate.ToString("dd/MM/yyyy"),
+                            SessionStart = session.StartDate.ToString("HH:mm"),
+                            SessionEnd = session.EndDate.ToString("HH:mm"),
+                            attendanceCode = session.AttendanceCode
+                        }
+                    };
+                }
+               
+
+
                 var currentSession = new SessionAttendnaceViewModel
                 {
                     Session = new SessionViewModel
@@ -147,26 +184,50 @@ public class AttendanceManagementController : Controller
                         {
                             case AttendanceStatus.Absent:
                                 currentSession.Absent++;
+                                if(previousSession != null)
+                                {
+                                    previousSession.Absent++;
+                                }
                                 break;
                             
                             case AttendanceStatus.AuthorisedAbsence:
                                 currentSession.AuthorisedAbsence++;
+                                 if(previousSession != null)
+                                {
+                                    previousSession.AuthorisedAbsence++;
+                                }
                                 break;
 
                             case AttendanceStatus.LateArrival:
                                 currentSession.LateArrival++;
+                                 if(previousSession != null)
+                                {
+                                    previousSession.LateArrival++;
+                                }
                                 break;    
                             
                             case AttendanceStatus.LeftEarly:
                                 currentSession.LeftEarly++;
+                                if(previousSession != null)
+                                {
+                                    previousSession.LeftEarly++;
+                                }
                                 break;
                             
                             case AttendanceStatus.NotRecorded:
                                 currentSession.NotRecorded++;
+                                if(previousSession != null)
+                                {
+                                    previousSession.NotRecorded++;
+                                }
                                 break;
 
                             case AttendanceStatus.Present:
                                 currentSession.Present++;
+                                if(previousSession != null)
+                                {
+                                    previousSession.Present++;
+                                }
                                 break;
                         }
                     }
@@ -184,7 +245,9 @@ public class AttendanceManagementController : Controller
             NextSession = nextSession,
             UpcomingSessions = upcomingSessions,
             isCurrent = isCurrent,
-            last10Attendance = last10Sessions
+            last10Attendance = last10Sessions,
+            previousAttendance = previousSession
+            
         });
     }
 

@@ -12,4 +12,5 @@ public interface IAppUserContract
     Task<Result<ApplicationUserInfo>> GetLoggedInUserAysnc(ClaimsPrincipal user);
     Task<Result> AssignRoleAsync(string roleName, string userId);
     Task<Result<List<String>>> GetLoggedInUserRoles(ClaimsPrincipal user);
+    Task<Result<ApplicationUserInfo>> GetUserAsync(string userId);
 }

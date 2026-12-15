@@ -36,6 +36,17 @@ public class SessionDao
 
         return sessions;
     }
+
+    public async Task<Result<Session>> GetSessionAsync(int sessionId)
+    {
+        var result = await _dbContext.Sessions.FirstOrDefaultAsync(s=> s.SessionId == sessionId);
+
+        if(result == null)
+        {
+            return Errors.SessionNotFound;
+        }
+        return result;
+    }
     public async  Task<Result<List<Session>>> GetActiveSessionsAsync(List<int> sessionIds)
     {
         List<Session> sessions = new List<Session>();
