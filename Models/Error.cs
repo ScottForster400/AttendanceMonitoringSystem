@@ -17,4 +17,6 @@ public static class Errors
     public static Error FailedRoleCreate =new("FailedRoleCreate", ErrorCode.FailedRoleCreation, "Failed to create role");
     public static Error NoAssignedRoles = new("NoAssignedRoles",ErrorCode.NoAssignedRoles,"No roles assigned to user");
     public static Error NoLoggedAttendance = new("NoLoggedAttendance", ErrorCode.NoLoggedAttendance, "No attendance logged for this session");
+    public static Error MissingField = new("MissingField",ErrorCode.EmptyField,"One or more fileds are empty");
+    public static Error NotAssignedToSession =new("NotAssignedToSession", ErrorCode.NotAssignedToSession, "User not assigned to sesion");
 }

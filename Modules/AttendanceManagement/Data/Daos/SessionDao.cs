@@ -77,7 +77,7 @@ public class SessionDao
         }
         return result;
     }
-    public async Task<Result<List<Attendance>>> GetSessionAttendance(int sessionId)
+    public async Task<Result<List<Attendance>>> GetSessionAttendanceAsync(int sessionId)
     {
         var result = await _dbContext.Attendance.Where(a=> a.SessionId == sessionId).ToListAsync();
         if(result == null)
@@ -89,7 +89,7 @@ public class SessionDao
 
 
 
-    public async Task<Result<List<TutorSession>>> GetTutorSessions(string userId)
+    public async Task<Result<List<TutorSession>>> GetTutorSessionsAsync(string userId)
     {
         var result = await _dbContext.tutorSessions.AsNoTracking().Where(s=>s.TutorId == userId).ToListAsync();
         if(result == null)
@@ -98,7 +98,7 @@ public class SessionDao
         }
         return result;
     }
-    public async Task<Result<List<Session>>> GetDashboardSessions(List<int> sessionIds)
+    public async Task<Result<List<Session>>> GetDashboardSessionsAsync(List<int> sessionIds)
     {
         List<Session> sessions = new List<Session>();
 
@@ -182,7 +182,31 @@ public class SessionDao
 
     }
 
+    public async Task<Result> OverideAttendanceAsync(string userId, int sessionId, AttendanceStatus newStatus, string overrideReason)
+    {
+         var result = await _dbContext.Attendance.FirstOrDefaultAsync(a=> a.SessionId==sessionId && a.UserId ==userId);
+        Console.WriteLine("OberideReason:" + overrideReason);
+        if(result == null)
+        {
+            return Errors.NotAssignedToSession;
+        }
 
+        if(result.OriginalStatus == null)
+        {
+            result.OriginalStatus = result.Status;
+            result.OverideReason = overrideReason;
+            result.Status = newStatus;
+            result.UpdatedOn = DateTime.UtcNow;
+        }
+        else
+        {
+            result.OverideReason = overrideReason;
+            result.Status = newStatus;
+            result.UpdatedOn = DateTime.UtcNow;
+        }
+        await _dbContext.SaveChangesAsync();
+        return Result.Success();
+    }
 
     //Exist Checks
     public async Task<bool> SessionExistsAsync(int sessionId, CancellationToken cancellationToken)

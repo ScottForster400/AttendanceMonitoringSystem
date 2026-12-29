@@ -14,5 +14,7 @@ public enum ErrorCode
     FailedRoleAssignment,
     FailedRoleCreation,
     NoAssignedRoles,
-    NoLoggedAttendance
+    NoLoggedAttendance,
+    EmptyField,
+    NotAssignedToSession
 }

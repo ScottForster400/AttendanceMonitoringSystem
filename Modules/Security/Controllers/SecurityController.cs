@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using AttendanceMonitoringSystem.Models;
 using Humanizer;
 using Microsoft.AspNetCore.Authorization;
+using AttendanceMonitoringSystem.Modules.Security.Models;
 
 namespace AttendanceMonitoringSystem.Modules.Security.Controllers;
 
@@ -17,10 +18,7 @@ public class SecurityController : Controller{
         _securityService = securityService;
     }
 
-    public IActionResult Index()
-    {
-        return View();
-    }
+
     
     [HttpGet]
     public IActionResult Login()
@@ -33,12 +31,12 @@ public class SecurityController : Controller{
         return View();
     }
     [HttpPost]
-    public async Task<IActionResult> Login(string usernameOrEmail, string password)
+    public async Task<IActionResult> Login(LoginData loginData)
     {
-
-        Console.WriteLine("Name" + usernameOrEmail);
-        Console.WriteLine("Password" + password);
-        var result = await _securityService.Login(usernameOrEmail,password);
+        Console.WriteLine("Fuck");
+        Console.WriteLine("Name" + loginData.UsernameOrEmail);
+        Console.WriteLine("Password" + loginData.Password);
+        var result = await _securityService.LoginAsync(loginData.UsernameOrEmail,loginData.Password);
 
         if(!result.IsSuccess)
         {
@@ -63,7 +61,7 @@ public class SecurityController : Controller{
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
-        await _securityService.Logout();
+        _securityService.LogoutAsync();
 
         return RedirectToAction("Login");
     }
@@ -73,7 +71,7 @@ public class SecurityController : Controller{
         string[] staffRoles = ["Tutor","ModuleLeader","CourseLeader","AcademicAdvisor"];
         bool isStaff = false;
 
-         var roles = await _securityService.GetUserRoles(User);
+         var roles = await _securityService.GetLoggedInUserRolesAsync(User);
 
         if (!roles.IsSuccess)
         {

@@ -42,9 +42,9 @@ public class AppUserDao
     
 
     //Login & Logout
-    public async Task<Result> CheckUserCredentials(string username, string password)
+    public async Task<Result> CheckUserCredentialsAsync(string usernameOrEmail, string password)
     {
-        var user = await _userManager.Users.FirstOrDefaultAsync(u=> u.UserName == username);
+        var user = await _userManager.Users.FirstOrDefaultAsync(u=> u.UserName == usernameOrEmail|| u.Email == usernameOrEmail );
 
         if(user == null)
         {
@@ -61,7 +61,7 @@ public class AppUserDao
         return Result.Success();
     }
 
-    public async Task Logout()
+    public async Task LogoutAsync()
     {
         await _signInManager.SignOutAsync();
     }
@@ -81,7 +81,7 @@ public class AppUserDao
     }
 
     //Create
-    public async Task<Result> CreateUser(ApplicationUser applicationUser, string password)
+    public async Task<Result> CreateUserAsync(ApplicationUser applicationUser, string password)
     {
         var result = await _userManager.CreateAsync(applicationUser,password);
 
@@ -92,7 +92,7 @@ public class AppUserDao
         return Result.Success();
         
     }
-    public async Task<Result> AssignRole(string roleName, ApplicationUser user)
+    public async Task<Result> AssignRoleAsync(string roleName, ApplicationUser user)
     {
         var roleResult =await _userManager.AddToRoleAsync(user,roleName);
         if(!roleResult.Succeeded)

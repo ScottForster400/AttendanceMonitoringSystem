@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Security.Claims;
 using AttendanceMonitoringSystem.Models;
 using AttendanceMonitoringSystem.Modules.AttendanceManagement.Contracts;
@@ -23,7 +24,7 @@ public class AttendanceManagementService : IAttendanceManagementContract
         
     }
 
-    public async Task<Result<Session>> LogAttendance(string attendanceCode,ClaimsPrincipal user)
+    public async Task<Result<Session>> LogAttendanceAsync(string attendanceCode,ClaimsPrincipal user)
     {
         List<int> sessionIds = new List<int>();
         Session attendedSession = null;
@@ -99,7 +100,7 @@ public class AttendanceManagementService : IAttendanceManagementContract
     
     public async Task<Result<List<Session>>> GetDashboardSessionAsync(List<int> sessionIds)
     {
-        var sessions = await _sessionDao.GetDashboardSessions(sessionIds);
+        var sessions = await _sessionDao.GetDashboardSessionsAsync(sessionIds);
 
         if (!sessions.IsSuccess)
         {
@@ -111,16 +112,16 @@ public class AttendanceManagementService : IAttendanceManagementContract
 
     }
 
-    public async Task<Result<List<Session>>> GetLast10Sessions(List<int> sessionIds)
+    public async Task<Result<List<Session>>> GetLastTenSessionsAsync(List<int> sessionIds)
     {
         var last10 = await _sessionDao.GetLastTenSessionsAsync(sessionIds);
 
        return last10;
     }
 
-    public async Task<Result<List<Attendance>>> GetSessionAttendance(int sessionId)
+    public async Task<Result<List<Attendance>>> GetSessionAttendanceAsync(int sessionId)
     {
-        return await _sessionDao.GetSessionAttendance(sessionId);
+        return await _sessionDao.GetSessionAttendanceAsync(sessionId);
     }
 
     public async Task<Result<List<TutorSession>>> GetTutorSessionsAsync(ClaimsPrincipal user)
@@ -135,7 +136,7 @@ public class AttendanceManagementService : IAttendanceManagementContract
         }
 
         //Gets Sessions assigned to staf
-        var staffSessions = await _sessionDao.GetTutorSessions(loggedInUser.Value.UserId);
+        var staffSessions = await _sessionDao.GetTutorSessionsAsync(loggedInUser.Value.UserId);
 
         if (!staffSessions.IsSuccess)
         {
@@ -144,7 +145,7 @@ public class AttendanceManagementService : IAttendanceManagementContract
         return staffSessions;
     }
 
-    public async Task<Result<SessionInfoViewModel>> GetSessionInfo (int sessionId){
+    public async Task<Result<SessionInfoViewModel>> GetSessionInfoAsync (int sessionId){
         List<StudentAttendanceViewModel> studentAttendances = new List<StudentAttendanceViewModel>();
         SessionAttendnaceViewModel currentSession = null;
 
@@ -164,18 +165,88 @@ public class AttendanceManagementService : IAttendanceManagementContract
                 Date = session.Value.StartDate.ToString("dd/MM/yyyy"),
                 SessionStart = session.Value.StartDate.ToString("HH:mm"),
                 SessionEnd = session.Value.EndDate.ToString("HH:mm"),
-                attendanceCode = session.Value.AttendanceCode
+                attendanceCode = session.Value.AttendanceCode,
+                Id = session.Value.SessionId
 
             }
         };
 
-        var attendance = await _sessionDao.GetSessionAttendance(sessionId);
+        var attendance = await _sessionDao.GetSessionAttendanceAsync(sessionId);
 
         if (attendance.IsSuccess)
         {
             foreach(var entry in attendance.Value)
             {
-                var user = await _appUserContract.GetUserAsync(entry.UserId);
+                AttendanceStausRec attendanceStatus = null;
+                 AttendanceStausRec originalStatus = AttendanceStatuses.None;
+                
+
+                 switch (entry.OriginalStatus)
+                {
+                    case AttendanceStatus.Absent:
+                        
+                        originalStatus = AttendanceStatuses.Absent;
+                        break;
+                    
+                    case AttendanceStatus.AuthorisedAbsence:
+                       
+                        originalStatus = AttendanceStatuses.AuthorisedAbsence;
+                        break;
+
+                    case AttendanceStatus.LateArrival:
+                         
+                        originalStatus = AttendanceStatuses.LateArrival;
+                        break;    
+                    
+                    case AttendanceStatus.LeftEarly:
+                       
+                        originalStatus = AttendanceStatuses.LeftEarly;
+                        break;
+                    
+                    case AttendanceStatus.NotRecorded:
+                        
+                        originalStatus = AttendanceStatuses.NotRecorded;
+                        break;
+
+                    case AttendanceStatus.Present:
+                       
+                       originalStatus = AttendanceStatuses.Present;
+                        break;
+                }
+            
+                switch (entry.Status)
+                {
+                    case AttendanceStatus.Absent:
+                        currentSession.Absent++;
+                        attendanceStatus = AttendanceStatuses.Absent;
+                        break;
+                    
+                    case AttendanceStatus.AuthorisedAbsence:
+                        currentSession.AuthorisedAbsence++;
+                        attendanceStatus = AttendanceStatuses.AuthorisedAbsence;
+                        break;
+
+                    case AttendanceStatus.LateArrival:
+                        currentSession.LateArrival++; 
+                        attendanceStatus = AttendanceStatuses.LateArrival;
+                        break;    
+                    
+                    case AttendanceStatus.LeftEarly:
+                        currentSession.LeftEarly++;
+                        attendanceStatus = AttendanceStatuses.LeftEarly;
+                        break;
+                    
+                    case AttendanceStatus.NotRecorded:
+                        currentSession.NotRecorded++;
+                        attendanceStatus = AttendanceStatuses.NotRecorded;
+                        break;
+
+                    case AttendanceStatus.Present:
+                        currentSession.Present++;
+                        attendanceStatus = AttendanceStatuses.Present;
+                        break;
+                }
+                  var user = await _appUserContract.GetUserAsync(entry.UserId);
                 if (user.IsSuccess)
                 {
                     Console.WriteLine(Enum.GetName(entry.Status));
@@ -185,41 +256,14 @@ public class AttendanceManagementService : IAttendanceManagementContract
                         Student = user.Value,
                         attendance = new AttendanceViewModel
                         {
-                         Status = Enum.GetName(entry.Status),
-                         OriginalStatus = entry.OriginalStatus.ToString(),
+                         Status = attendanceStatus,
+                         OriginalStatus = originalStatus,
                          OverideReason = entry.OverideReason,
                          RegisteredTime = entry.CreatedOn.ToString("HH:mm")
 
                         }
                     });
                 }
-
-                switch (entry.Status)
-                        {
-                            case AttendanceStatus.Absent:
-                                currentSession.Absent++;
-                                break;
-                            
-                            case AttendanceStatus.AuthorisedAbsence:
-                                currentSession.AuthorisedAbsence++;
-                                break;
-
-                            case AttendanceStatus.LateArrival:
-                                currentSession.LateArrival++; 
-                                break;    
-                            
-                            case AttendanceStatus.LeftEarly:
-                                currentSession.LeftEarly++;
-                                break;
-                            
-                            case AttendanceStatus.NotRecorded:
-                                currentSession.NotRecorded++;
-                                break;
-
-                            case AttendanceStatus.Present:
-                                currentSession.Present++;
-                                break;
-                        }
             }
         }
 
@@ -231,38 +275,15 @@ public class AttendanceManagementService : IAttendanceManagementContract
 
     }
 
+    public async Task<Result> OverideAttendanceAsync(string userId, int sessionId, AttendanceStatus newStatus, string overrideReason)
+    {
+        var result = await _sessionDao.OverideAttendanceAsync(userId,sessionId,newStatus,overrideReason);
+
+        return result;
+    }
+    
 
 
 
-
-    //Login
-    // public void DashboardRedirect(List<string> roles)
-    // {
-    //     string[] staffRoles = ["Tutor","ModuleLeader","CourseLeader","AcademicAdvisor"];
-    //     bool isStaff = false;
-    //     foreach(var role in staffRoles)
-    //     {
-    //         if (roles.Contains(role))
-    //         {
-    //             isStaff =true;
-    //         }
-    //     }
-    //     if (roles.Contains("Admin"))
-    //     {
-    //         throw new NotImplementedException();
-    //     }
-    //     else if (roles.Contains("Student"))
-    //     {
-    //         return Redirect()
-    //     }
-    //     else if(isStaff == true)
-    //     {
-    //         throw new NotImplementedException();
-    //     }
-    //     else
-    //     {
-    //         throw new Exception("Unauthorized Access");
-    //     }
-        
-    // }
+    
 }

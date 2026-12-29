@@ -36,22 +36,23 @@ public class SecurityService
 
 
     //Login & Logout
-    public async Task<Result> Login(string usernameOrEmail, string password)
+    public async Task<Result> LoginAsync(string usernameOrEmail, string password)
     {
         Console.WriteLine(usernameOrEmail);
-        return await _appUserContract.CheckUserCredentials(usernameOrEmail,password);
+        Console.WriteLine(password);
+        return await _appUserContract.CheckUserCredentialsAsync(usernameOrEmail,password);
 
     }
 
-    public async Task Logout()
+    public async void LogoutAsync()
     {
-        await _appUserContract.Logout();
+        await _appUserContract.LogoutAsync();
     }
 
-    public async Task<Result<List<string>>> GetUserRoles (ClaimsPrincipal user)
+    public async Task<Result<List<string>>> GetLoggedInUserRolesAsync (ClaimsPrincipal user)
     {
        
-        var roles = await _appUserContract.GetLoggedInUserRoles(user);
+        var roles = await _appUserContract.GetLoggedInUserRolesAsync(user);
         return roles;
 
     }

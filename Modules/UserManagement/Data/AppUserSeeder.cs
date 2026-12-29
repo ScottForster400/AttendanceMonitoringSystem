@@ -14,7 +14,7 @@ public class AppUserSeeder
     public async Task SeedAsync()
     {
         string password = "Password!1";
-        await AddUserIfMissing(new ApplicationUser
+        await AddUserIfMissingAsync(new ApplicationUser
         {
             Id = "STU3729830",
             FirstName = "Graham",
@@ -22,7 +22,7 @@ public class AppUserSeeder
             Email = "Graham@test.com",
             UserName = "c3045271"
         }, password);
-        await AddUserIfMissing(new ApplicationUser
+        await AddUserIfMissingAsync(new ApplicationUser
         {
             Id = "STU3729831",
             FirstName = "Sarah",
@@ -30,7 +30,7 @@ public class AppUserSeeder
             Email = "Sarah@test.com",
             UserName = "c3045334"
         }, password);
-        await AddUserIfMissing(new ApplicationUser
+        await AddUserIfMissingAsync(new ApplicationUser
         {
             Id = "STU3724736",
             FirstName = "Francis",
@@ -38,7 +38,7 @@ public class AppUserSeeder
             Email = "Francis@test.com",
             UserName = "c3074937"
         }, password);
-        await AddUserIfMissing(new ApplicationUser
+        await AddUserIfMissingAsync(new ApplicationUser
         {
             Id = "STF3728364",
             FirstName = "Piere",
@@ -46,7 +46,7 @@ public class AppUserSeeder
             Email = "Michael@test.com",
             UserName = "c3038482"
         }, password);
-        await AddUserIfMissing(new ApplicationUser
+        await AddUserIfMissingAsync(new ApplicationUser
         {
             Id = "STF3726320",
             FirstName = "Marco",
@@ -54,7 +54,7 @@ public class AppUserSeeder
             Email = "Marco@test.com",
             UserName = "c3033572"
         }, password);
-        await AddUserIfMissing(new ApplicationUser
+        await AddUserIfMissingAsync(new ApplicationUser
         {
             Id = "AD3834",
             FirstName = "Admin",
@@ -64,13 +64,13 @@ public class AppUserSeeder
         }, password);
     }
 
-    public async Task AddUserIfMissing(ApplicationUser applicationUser, string password)
+    public async Task AddUserIfMissingAsync(ApplicationUser applicationUser, string password)
     {
         var found = await _userDao.UserExists(applicationUser.Id);
         // Console.WriteLine(found);
         if(!found)
         {
-            var result = await _userDao.CreateUser(applicationUser,password);
+            var result = await _userDao.CreateUserAsync(applicationUser,password);
         }
         
     }

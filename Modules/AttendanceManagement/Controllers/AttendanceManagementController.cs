@@ -39,7 +39,7 @@ public class AttendanceManagementController : Controller
         + attendanceCode.AttendanceNum5
         + attendanceCode.AttendanceNum6;
         Console.WriteLine("Attendance Code: " + attendanceCodeFull);
-        var result = await _sessionService.LogAttendance(attendanceCodeFull,User);
+        var result = await _sessionService.LogAttendanceAsync(attendanceCodeFull,User);
 
         if (!result.IsSuccess)
         {
@@ -66,7 +66,7 @@ public class AttendanceManagementController : Controller
     public async Task<IActionResult> ViewSession(int sessionId)
     {
         Console.WriteLine(sessionId);
-        var result = await _sessionService.GetSessionInfo(sessionId);
+        var result = await _sessionService.GetSessionInfoAsync(sessionId);
 
         if (!result.IsSuccess)
         {
@@ -79,6 +79,32 @@ public class AttendanceManagementController : Controller
     }
 
 
+    //TODO: Change time to update time aswrell as date
+    public async Task<IActionResult> OverideAttendance(string userId, int sessionId, AttendanceStatus newStatus, string overideReason)
+    {
+       
+   
+
+        if(userId == "" || sessionId == 0 || overideReason == "")
+        {
+         
+            TempData["ErrorCode"] = Errors.MissingField.id;
+            TempData["ErrorDetails"] = Errors.MissingField.description;
+            return RedirectToAction("ViewSession",sessionId);
+        }
+
+        var result = await _sessionService.OverideAttendanceAsync(userId,sessionId,newStatus,overideReason);
+        Console.WriteLine("overideReason" + overideReason);
+        if (!result.IsSuccess)
+        {
+            @ViewData["ErrorCode"] = result.Error.id;
+            @ViewData["ErrorDetails"] = result.Error.description;
+            return View("Error");
+        }
+
+        return RedirectToAction("ViewSession", new{sessionId = sessionId});
+
+    }
     public async Task<IActionResult> StaffDashboard()
     {
 
@@ -137,7 +163,7 @@ public class AttendanceManagementController : Controller
         }
 
         //*Last 10 Sessions
-        var last10 = await _sessionService.GetLast10Sessions(sessionIds);
+        var last10 = await _sessionService.GetLastTenSessionsAsync(sessionIds);
 
         if (last10.IsSuccess)
         {
@@ -175,7 +201,7 @@ public class AttendanceManagementController : Controller
                     }
                 };
 
-                var attendance = await _sessionService.GetSessionAttendance(session.SessionId);
+                var attendance = await _sessionService.GetSessionAttendanceAsync(session.SessionId);
                 if (attendance.IsSuccess)
                 {
                     foreach(var attendanceDetails in attendance.Value)

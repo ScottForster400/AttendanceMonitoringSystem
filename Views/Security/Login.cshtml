@@ -20,11 +20,11 @@
             <div>
                 <div class="w-full mt-2.5">
                     <label for="username" class="text-xl font-medium mb-1 pl-2">Username</label>
-                    <input asp-for="UsernameOrEmail" class="w-full rounded-2xl bg-input h-9 pl-2" id="usernameOrEmail" name="usernameOrEmail"  type="text" required aria-required="true" aria-invalid="false"/>
+                    <input asp-for="UsernameOrEmail" class="w-full rounded-2xl bg-input h-9 pl-2 inset-shadow-2xs" id="usernameOrEmail" type="text" required aria-required="true" aria-invalid="false"/>
                 </div>
                 <div class="w-full mt-2.5">
                     <label for="password" class="text-xl font-medium mb-1 pl-2">Password</label>
-                    <input asp-for="Password" class="w-full rounded-2xl bg-input h-9 pl-2 mb-2" id="password" name="password" autocomplete="password" type="password" required aria-required="true" aria-invalid="false">
+                    <input asp-for="Password" class="w-full rounded-2xl bg-input h-9 pl-2 mb-2 inset-shadow-2xs" id="password"  autocomplete="password" type="password" required aria-required="true" aria-invalid="false">
                 </div>
                 <div class="w-full flex justify-center items-center">
                     <p class="text-center text-red-600 font-semibold">@TempData["ErrorDetails"]</p>

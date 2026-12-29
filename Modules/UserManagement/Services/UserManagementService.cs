@@ -23,10 +23,10 @@ public class UserManagementService : IAppUserContract
 
 
     //Login & Logout
-    public async Task<Result> CheckUserCredentials(string usernameOrEmail, string password)
+    public async Task<Result> CheckUserCredentialsAsync(string usernameOrEmail, string password)
     {
         Console.WriteLine(usernameOrEmail);
-        var result = await _userDao.CheckUserCredentials(usernameOrEmail,password);
+        var result = await _userDao.CheckUserCredentialsAsync(usernameOrEmail,password);
 
         if (!result.IsSuccess)
         {
@@ -36,9 +36,9 @@ public class UserManagementService : IAppUserContract
         
         return result;
     }
-    public async Task Logout()
+    public async Task LogoutAsync()
     {
-        await _userDao.Logout();
+        await _userDao.LogoutAsync();
     }
 
 
@@ -88,10 +88,10 @@ public class UserManagementService : IAppUserContract
         {
             return user;
         }
-        var result =await _userDao.AssignRole(roleName,user.Value);
+        var result =await _userDao.AssignRoleAsync(roleName,user.Value);
         return result;
     }
-    public async Task<Result<List<string>>> GetLoggedInUserRoles(ClaimsPrincipal user)
+    public async Task<Result<List<string>>> GetLoggedInUserRolesAsync(ClaimsPrincipal user)
     {
         var loggedInUser = await _userDao.GetLoggedInUserAsync(user);
         if (!loggedInUser.IsSuccess)

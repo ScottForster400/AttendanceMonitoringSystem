@@ -12,6 +12,8 @@
   --color-grey-text: #959595;
   --color-table-border: #BFCED5;
   --color-alt-table: #F2F4F4;
+  --color-read-only: #DBDBDB;
+  --color-read-only-txt: #4A4A4A;
 }
 
 html {
